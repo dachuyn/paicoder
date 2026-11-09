@@ -98,7 +98,7 @@ Type **`/help`** in her panel — or an engineer's — for everything they accep
 
 ---
 
-## 🛰️ The Command Center — ONE screen for your whole autonomous team and projects
+## 🛰️ The Command Center — one screen for the whole team
 
 ```
 command-center            # open the live board for Aria + every engineer
@@ -118,7 +118,7 @@ opens a single `127.0.0.1` page (token-protected, like the panels) that pulls ev
 
 **Act on it, without opening a single panel**
 - **Recruit / dismiss** engineers, or spin up a **new** one, straight from the team pools.
-- **Prototype a design in place** — **Upload Design** (drop an image, PDF, or text file and Aria plans a
+- **Prototype a design in place** — **Upload Design** (drop an image or text file and Aria plans a
   fresh project) or **Change Design** (reshape the plan while it is in review).
 - **Proceed** dispatches the approved plan to your engineers; **Cancel** stops the project cold.
 - **Open** any engineer's panel in a click, or copy the **TUI** command to drop into that project.
