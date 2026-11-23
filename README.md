@@ -1,10 +1,10 @@
-# pAiCoder — Your Autonomous Engineering Team, on macOS
+# pAiCoder — Your Autonomous Engineering Team (+ Software Design and Coding Agent), on macOS
 
 > **Free 30-day evaluation** · Hand off the build — or write code yourself · Bring your own models — Claude · Grok · GPT · Meta Muse Spark · local Ollama · **or an open-source LLM you host yourself**
 
 pAiCoder gives you **one or more autonomous engineers you can hand a project to** — and a **manager** who takes
 your biggest idea, breaks it down, dispatches the pieces to those engineers, and keeps orchestrating until the
-whole thing is assembled and audited. You direct them by chat, by voice, or **from
+whole thing is assembled and audited. You direct them by chat or **from
 your inbox**; you approve every plan before a line is written; and a deterministic audit gates every deployment.
 
 It is **spec-first** — nothing is built until you have seen and approved `SPEC.md`. It is **model-agnostic** —
@@ -38,13 +38,9 @@ are talking to her directly. **`/help` in either panel** lists everything they a
 
 > **Customise the defaults.** Run `manager-design` (for Aria) or `engineer-design` (for the default
 > engineer Ada) or `engineer-design <name>` (for the other named
-> engineers) to customize project root directory, email, and voice. 
+> engineers) to customize project root directory and email. 
 
-**Two engineers is usually right.** They share a single LLM quota, so a third one mostly competes
-with the other two instead of finishing the work sooner.
-
-If you need many concurrent autonomous engineers, go to the engineer's web panel and temporarily
-assign a different LLM provider with:
+**Autonomous engineers share a common LLM quota**, meaning they compete for the same available capacity. To support higher concurrency, temporarily assign a different LLM provider to individual engineers through their respective web panels:
 
 ```
 /engineer-coder <anthropic|meta|openai|xai>
@@ -360,7 +356,7 @@ editor — the toggles, `Open Panel`, `Setup`, `Checkpoint`, `Load Design from t
 
 **Any other model — `llm-assign`.** Register a self-hosted or external OpenAI-compatible endpoint
 
-`llm-assign` → choose the role. `llm-providers` lists what is registered; `llm-unassign` undoes it.
+`llm-assign` → choose the role — or in one line, `llm-assign http://your-server:8000/v1` (add `--role PLANNER` for another role): pAiCoder asks the server which model it serves and asks for a key only if the server needs one. `llm-providers` lists what is registered; `llm-unassign` undoes it.
 
 **Want to host one yourself?** `llm-design` → `llm-build` → `llm-deploy` sizes, generates and launches
 a serving endpoint — twelve clouds as a GPU VM, six as managed Kubernetes — then `llm-assign` points
@@ -492,6 +488,7 @@ The loop closes: once you've deployed an open-source LLM — or if you already r
 
 ```
 llm-assign      # register a deployed / external OpenAI-compatible LLM + assign it to a role
+llm-assign <url> [--role ROLE]   # the same in one line — the model is read from the server
 llm-providers   # list your registered custom providers and the roles they hold
 llm-unassign    # remove one and revert its role to the default
 ```
