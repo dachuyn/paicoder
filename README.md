@@ -33,7 +33,7 @@ are talking to her directly. **`/help` in either panel** lists everything they a
 
 **No setup needed.** The first `manager-deploy` designs a default manager (Aria) — and a default autonomous engineer (Ada). `engineer-deploy` starts the default engineer, Ada.
 
-`engineer-deploy <name>` starts a custom (named) engineer (with default settings if not previously customized using `engineer-design <name>`).
+`engineer-deploy <name>` starts a custom (named) engineer (with default settings if not previously customized using `engineer-design <name>`), and `engineer-deploy all` starts every engineer already on this machine.
 `manager-recruit all` adopts the engineers it can *find*, so it goes last. 
 
 > **Customise the defaults.** Run `manager-design` (for Aria) or `engineer-design` (for the default
@@ -56,15 +56,16 @@ This keeps the engineers from competing on the same provider's quota.
 An engineer takes a project end to end: `design` → review → `implement` → `audit` → `fix-audit`,
 then packages the result. She works in her own directory, on her own port, with her own panel.
 
-**She writes code and never runs it.** Automated passes may read and write files — no shell, no
-package installs, no test runs. What she produces is yours to run.
+**She writes code and never runs it.** Automated passes may read and write files — no shell, no package installs, no test runs. Linters you already have installed check her output. What she produces is yours to run.
 
 **Talk to her however suits you:**
 
-- **her panel** — chat, watch the task list, answer questions, enter secrets safely;
+- **her panel** — chat, watch the task list, answer questions, enter secrets safely, and **📎 Upload Design**
+  to start a project from one or more design files;
 - **email** — put the command in the SUBJECT as `/<command>(<argument>)`, for example
-  `/new-project(url-shortener)` (with project description in the email body) or `/zip-project()`. She replies with progress and artifacts, so you
-  can start work from a phone and read the result later.
+  `/new-project(url-shortener)` (with project description in the email body, and/or design files attached), `/status()` or `/zip-project()`. Project names are lowercase
+letters, digits, `-` and `_`, up to 60 characters. She replies with progress and artifacts, so you can start work from a phone and read
+the result later.
 
 **Several at once, each on her own panel.** Open as many as you like in one browser — each holds her
 own session.
@@ -79,6 +80,10 @@ collects the artifacts, assembles them into one tree and audits the result.
 
 Pieces with no free engineer are **queued** and go out as soon as one finishes. She reaches local
 engineers directly, and remote ones by email.
+
+**You stay in the loop.** You approve Aria's portfolio plan, and each engineer's `SPEC.md` for her component comes to you for
+review too — Aria tells you when one is waiting. Pause, resume or cancel a project from her panel, the Command Center or by
+email. If an engineer cannot take a piece, it goes back on the queue and Aria tells you why.
 
 **Start a BIG project with the manager, Aria, not an engineer.** An engineer plans one SPEC in a single
 pass — directory tree, file names and phases all at once — and that gets thin when the project is
@@ -100,7 +105,8 @@ Type **`/help`** in her panel — or an engineer's — for everything they accep
 command-center            # open the live board for Aria + every engineer
 ```
 
-Once you are running a manager and a few engineers, **`command-center` is the first thing to type.** It
+**Your first step should be to launch `command-center`**. It provides a centralized workspace to deploy and manage the autonomous manager, engineers, and projects—all in one place — on a fresh install it even
+starts Aria and the default engineer, Ada, for you. It
 opens a single `127.0.0.1` page (token-protected, like the panels) that pulls everything onto one screen
 — and it is a true command center, not just a dashboard: you drive the whole team from it.
 
@@ -114,9 +120,9 @@ opens a single `127.0.0.1` page (token-protected, like the panels) that pulls ev
 
 **Act on it, without opening a single panel**
 - **Recruit / dismiss** engineers, or spin up a **new** one, straight from the team pools.
-- **Prototype a design in place** — **Upload Design** (drop an image or text file and Aria plans a
-  fresh project) or **Change Design** (reshape the plan while it is in review).
-- **Proceed** dispatches the approved plan to your engineers; **Cancel** stops the project cold.
+- **Prototype a design in place** — **Upload Design** (pick one or more images or text files — say a
+  written brief plus a diagram — and Aria plans a fresh project from all of them) or **Change Design** (reshape the plan while it is in review).
+- **Proceed** dispatches the approved plan to your engineers; **Pause** and **Resume** hold and restart it; **Cancel** stops the project cold.
 - **Open** any engineer's panel in a click, or copy the **TUI** command to drop into that project.
 
 It is read-through-to-live: the board reflects exactly what Aria and the engineers are doing, and every
@@ -149,33 +155,56 @@ keys stay on your machine and are never sent anywhere except the provider you ch
 ### 3 · Your first project, from a design
 
 **From the Explorer:** right-click an architecture diagram, a screenshot or a written brief →
-**pAiCoder: Load Design from this File**.
+**pAiCoder: Load Design from this File**. To use **several files together** — a written brief plus a
+diagram or two — select them all (`Cmd`-click) and right-click any one of them.
 
 **Or in the panel:**
 
 ```
 load-design ./docs/architecture.txt
+load-design ./docs/brief.md ./docs/architecture.png ./docs/flow.png   # several files → ONE design
 load-design(claude) ./docs/architecture.png    # Temporarily design the SPEC with Anthropic
 ```
+
+You can also attach the files first — **Add File to Chat** in the Explorer, or the 📎 button in the
+panel — and then send `load-design` on its own: the attached files are its input.
 
 pAiCoder reads the design, classifies the stack, writes `SPEC.md`, and shows it for review before
 anything is built. Modify or approve, and it implements against that spec.
 
+**Several design files** are read together, in the order given, into one `SPEC.md`. Text (`.txt`, `.md`)
+and images (`.png`, `.jpg`, `.gif`, `.webp`) can be mixed; PDF is accepted when PDF support is
+enabled in your build. Every file is checked first, and **if any one can't be used, nothing is loaded** —
+pAiCoder lists every problem so you can fix them and try again. Default limits: up to **10 files**,
+**100,000 characters** per text file and **200,000** for all the text together, and **5 MB** per image
+(set in `agent/config.py`, under `load_design`).
+
+The same goes for **📎 Upload Design** on Ada's and Aria's web panels and in the Command Center, and for
+email: a `/new-project(<name>)` mail can carry design files as attachments, with the mail body as the
+description (small inline images such as a signature logo are skipped).
+
 ### 4 · Drive it yourself — the coding assistant
 
 Open the Chat panel and talk to it. It reads your workspace, edits files and runs commands — and
-asks you first before each write, each shell/Python command, and before it installs a package or
-initializes a git repo. Prefer it to just proceed? `Cmd+Shift+P` → **pAiCoder: Toggle Auto-Approve**.
+asks you first before it changes a file (once per file per message), runs a shell or Python command,
+installs a package or initializes a git repo. It works inside your project folder only, cannot read pAiCoder's own home
+(where your API keys live), and your provider keys are removed from every command it runs. Prefer it to just proceed? `Cmd+Shift+P` → **pAiCoder: Toggle Auto-Approve**.
 By default the agent has no web access; type `enable-web` if you want it to look up current docs.
+
+**Big code bases, long fixes.** The chat keeps a compact index of your project, reads files in pages, trims stale tool
+output as it goes, and — with Claude — caches the conversation, so a long fix does not re-pay for everything at every step.
+`audit`, `security` and `refactor` work through a large project in parts.
 
 ```
 adopt <github-url>         clone a GitHub repo and start working on it
-implement SPEC.md          build what the spec describes
-audit-code                 what is wrong with this codebase
+implement                  build what SPEC.md describes
+audit                      what is wrong with this codebase
 fix-audit                  fix what the audit found
-audit-security             security review — secrets, injection, vulnerable deps (Python + Node)
+security                   security review — secrets, injection, vulnerable deps (Python + Node)
 fix-security               auto-fix the mechanical security issues it finds
-doctor                     health check — providers, tools, config
+checkpoint <name>          save a snapshot of the project's files (restore <name> brings it back — undoable)
+cost / project-budget      what it has spent, and a spending limit for the project
+doctor                     health check — providers, tools, linters, config
 ```
 
 ### 5 · Hand a whole project to Ada — the default autonomous engineer
@@ -223,6 +252,13 @@ llm-status      endpoint URL and IP
 llm-destroy     tear it down
 llm-assign      point a ROLE at the deployed model
 ```
+
+`llm-design` asks VM or Kubernetes, how many users and what for (chat, RAG, coding, batch), then plans the deployment. It sizes the
+GPUs from the model's weights **plus** the KV-cache room your users need (kept within 90% of each GPU's memory), on one node of 1, 2, 4 or 8 GPUs,
+and defaults the context to 32K tokens (64K for RAG and coding) — never above the model's own maximum. The serve command carries the flags
+each model's vLLM recipe requires (tool-call parser, and so on). `llm-deploy` runs the audit, shows the estimated monthly cost and asks
+before it creates anything billable; it waits up to an hour for the deploy to finish (`llm-destroy` up to 30 minutes). Prices are
+estimates — check your provider's current rates.
 
 ### 8 · Hardware — SystemVerilog
 
@@ -330,9 +366,9 @@ Models without vision (`llama3.1`, most coder models) still handle text and tool
 simply skipped, with a note. `load-design` images also work with Anthropic, OpenAI, xAI, Meta, and
 any `llm-assign` endpoint.
 
-**Changing a model temporarily** — in the REPL, `llm(provider:model)` switches the CODER's model for
-the current session (and `llm` shows every role's current model, `llm reset` reverts). To change a
-model permanently, use **pAiCoder: Setup — Configure API Keys & Roles**.
+**Changing a model.** Models are chosen in **pAiCoder: Setup — Configure API Keys & Roles** (in the terminal UI, its Settings screen); `llm`
+in the REPL shows every role's current provider and model. To use another model for one command, name it in parentheses —
+`audit(claude)`, `refactor(claude)`, `implement(xai)`, `load-design(claude)`.
 
 A running engineer or manager is a **separate process**, and gets the default roles/providers/models. 
 
@@ -380,7 +416,7 @@ pAiCoder at it.
 |---|---|
 | ✍️ **Write code faster** | Open a Python file, write a docstring, press **Tab** to accept the ghost-text implementation. |
 | 🧱 **Build from an idea** | In that CHAT panel: `design a REST API for a todo app with auth` → review **SPEC.md** → `implement`. |
-| 📄 **Start a project from a file** | In the VS Code Explorer, right-click a project description file (`.txt`, `.md`, `.jpg`, `.png`) and choose **`pAiCoder: Load Design from this File`**. |
+| 📄 **Start a project from files** | In the VS Code Explorer, right-click a project description file (`.txt`, `.md`, `.jpg`, `.png`) — or select several and right-click one — and choose **`pAiCoder: Load Design from this File`**. |
 | ☁️ **Deploy infrastructure** | right-click your diagram in the Explorer → **`pAiCoder: Load Design from this File`** → review → `aws-deploy` (or `azure-deploy`, `google-deploy`, `oracle-deploy`). |
 | 🤖 **Serve an open-source LLM** | In that CHAT panel: `llm-design` → pick **VM or Kubernetes** → answer a couple of questions → `llm-build` → `llm-deploy`. |
 | 🔗 **Code with your own model** | After deploying (or if you already run one): `llm-assign` → point pAiCoder's **CODER** role at your endpoint. |
@@ -393,7 +429,7 @@ pAiCoder at it.
 ## Why you'll like pAiCoder
 
 - **You approve the plan first.** Every build starts from a `SPEC.md` you can read, edit, and accept — no black-box code dumps.
-- **Your models, your cost.** Mix providers by role — a fast model for completion, a strong one for design, an independent one for audits. Save up to ~70% on tokens versus single-model tools.
+- **Your models, your cost.** Mix providers by role — a fast model for completion, a strong one for design, an independent one for audits — and see exactly what it costs: real per-project cost accounting (`cost`, `stats`), a spending limit per project (`project-budget`), and prompt caching on Claude so long sessions stay cheap.
 - **Idea to running system, in one tool.** The same assistant designs the app, writes the code, provisions the cloud, and can even stand up an open-source LLM — each step gated by a deterministic audit.
 - **Close the loop on your own models.** Deploy an open-weight LLM to your own cloud, then assign it to a pAiCoder role and build with a model that's fully private and fully yours.
 - **It reads your diagrams.** Hand it an architecture image and it produces the spec *and* the infrastructure.
@@ -409,7 +445,7 @@ pAiCoder at it.
 description / doc / diagram  →  SPEC.md  →  code  →  deployment
 ```
 
-Describe it, sketch it, or drop in a diagram — pAiCoder writes a reviewable spec, you approve it, then it implements. Add features later with `add-feature`, build with `implement`, and keep quality high with `audit` and `security` (each offers one-shot fixes).
+Describe it, sketch it, or drop in a diagram — pAiCoder writes a reviewable spec, you approve it, then it implements. Add features later with `add-feature`, build with `implement`, and keep quality high with `audit` and `security` (each offers one-shot fixes). The agent's `lint` tool checks every stack with the tools you have installed — a missing linter is reported, never counted as a pass — and `doctor` lists which ones you have. `checkpoint` snapshots your files before any risky step; `restore` brings them back, and can itself be undone.
 
 ### One idea, twelve stacks 🌐
 
@@ -445,7 +481,8 @@ def multiply(a, b):
     # → press Tab to accept:  return a * b
 ```
 
-- **Tab** or **Alt+\\** to accept a suggestion.
+- **Tab** or **Alt+\\** to accept a suggestion; **Ctrl+Enter** (**Cmd+Enter** on a Mac) implements the docstring at the cursor.
+- Two VS Code settings per feature choose the provider and model (`paicoder.completion.inline.*` and `paicoder.completion.docstring.*`); the default is xAI `grok-4.5`.
 - For the cleanest experience, quiet the built-in dropdown: `"editor.quickSuggestions": { "other": "off" }`.
 
 ### Deploy to any major cloud
@@ -467,9 +504,9 @@ Stand up your own model-serving endpoint — pAiCoder sizes it, generates the in
 llm-design  →  llm-build  →  llm-deploy
 ```
 
-- **`llm-design`** first asks **how you want to deploy — a GPU VM (Terraform) or Kubernetes** — then how many concurrent users you expect and your use case (chat, RAG, coding, batch). From that it recommends an open-weight model (e.g. Qwen, Mistral, Llama), the right GPU, and a monthly cost estimate, and writes a reviewable `SPEC.md` you can tweak.
+- **`llm-design`** first asks **how you want to deploy — a GPU VM (Terraform) or Kubernetes** — then how many concurrent users you expect and your use case (chat, RAG, coding, batch). From that it recommends an open-weight model (e.g. Qwen, Mistral, Llama), the right GPU count (sized from the model's weights plus KV-cache room for your users), and a monthly cost estimate, and writes a reviewable `SPEC.md` you can tweak — with the serving flags that model's vLLM recipe needs.
 - **`llm-build`** generates everything needed to serve it: for **VM** targets, Terraform plus a startup script that installs the NVIDIA driver and serving engine (vLLM / SGLang / Ollama); for **Kubernetes**, plain manifests (a GPU `Deployment`, a `LoadBalancer` Service, and a `Secret`) tailored to your provider's GPU classes and node pools — each with ready-to-run deploy/destroy scripts.
-- **`llm-deploy`** runs the audit, confirms the cost, and provisions it; **`llm-status`** shows the live endpoint; **`llm-destroy`** tears it all down.
+- **`llm-deploy`** runs the audit, shows the estimated cost and asks before it creates anything billable; **`llm-status`** shows the live endpoint; **`llm-destroy`** tears it all down.
 
 **Twelve targets, one OpenAI-compatible endpoint:**
 
@@ -493,7 +530,7 @@ llm-providers   # list your registered custom providers and the roles they hold
 llm-unassign    # remove one and revert its role to the default
 ```
 
-`llm-assign` auto-detects an endpoint you just deployed (or lets you enter any OpenAI-compatible URL + model), then assigns it to a role — **PLANNER, CODER, AUDITOR, or AUTO_AUDITOR** — saving it on your machine. Deploy Qwen or Llama on your own GPU, set it as your `CODER`, and you're coding with a model that's fully private, fully yours, and free of per-token cost.
+`llm-assign` auto-detects an endpoint you just deployed (or lets you enter any OpenAI-compatible URL + model; it asks for a key only when the server needs one, and never sends your other providers' keys to it), then assigns it to a role — **PLANNER, CODER, AUDITOR, or AUTO_AUDITOR** — saving it on your machine. Deploy Qwen or Llama on your own GPU, set it as your `CODER`, and you're coding with a model that's fully private, fully yours, and free of per-token cost.
 
 ### Design hardware, too — idea → synthesizable SystemVerilog 🔧 *(new)*
 
@@ -544,8 +581,14 @@ A full coding-agent **Project Chat**, **parallel implementation** across a whole
 Type these in the CHAT panel. `help` lists everything available in your build; `doctor` shows which features are enabled.
 
 **Build from an idea**
-- `design <description>` or `load-design <filename>` — generate a `SPEC.md` · `implement` — build it · `add-feature` — add a sub-feature
+- `design <description>` or `load-design <file> [<file> …]` — generate a `SPEC.md` (several design files are read together) · `implement` — build it · `add-feature` — add a sub-feature
 - `audit` · `security` · `refactor` — quality passes with one-shot fixes
+- `eval` · `fix-eval` — check the project's structure against `SPEC.md` · `tests` — write end-to-end tests · `run-tests` — run them
+
+**Safety, history and cost**
+- `checkpoint <name>` · `checkpoints` · `restore <name>` — named snapshots of this folder's files (a restore saves an undo point first)
+- `cost` · `stats` · `project-budget [+N]` — spend so far, usage, and the project's spending limit
+- `tool-stats` · `agent-events` — what the model's tool calls did, and every budget stop, pause or refusal
 
 **Web access — off by default** · `enable-web` / `disable-web`
 Turns the agent's web tools on or off for the session (**off by default**, so out of the box the agent uses only your project and its own knowledge — no network). When on, the agent can search the web and read pages, and pAiCoder asks you to approve each call — showing the exact query or URL — unless auto-approve is on.
